@@ -1116,7 +1116,7 @@ function normPhone(p){var d=toEn(String(p||'')).replace(/[^0-9]/g,'');if(d.index
 function lastDep(c){for(var i=c.transactions.length-1;i>=0;i--){if(c.transactions[i].type==='deposit')return c.transactions[i].paid||0}return 0}
 function cl(n){return Math.ceil(Math.round((+n||0)*100)/100-1e-9)}
 function fmtAmt(n){return String(cl(n)||0)}
-function msgText(c,kind){var S=getSet(),t=kind==='dep'?S.msgDep:S.msgDue;return String(t).replace(/\{নাম\}/g,c.name).replace(/\{দোকান\}/g,S.shop).replace(/\{বাকি\}/g,fmtAmt(Math.max(0,calcDue(c)))).replace(/\{জমা\}/g,fmtAmt(lastDep(c)))}
+function msgText(c,kind){var S=getSet(),t=kind==='dep'?S.msgDep:dsDef();return String(t).replace(/\{নাম\}/g,c.name).replace(/\{দোকান\}/g,S.shop).replace(/\{বাকি\}/g,fmtAmt(Math.max(0,calcDue(c)))).replace(/\{জমা\}/g,fmtAmt(lastDep(c)))}
 function msgDlg(cid,kind){var c=DB.customers.find(function(x){return x.id===cid});if(!c)return;
 if(!normPhone(c.phone)){toast('warn','এই গ্রাহকের মোবাইল নম্বর নেই। আগে নম্বর যোগ করুন');return}
 var title=kind==='dep'?'জমার মেসেজ':'বাকির তাগাদা';
