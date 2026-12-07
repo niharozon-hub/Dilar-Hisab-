@@ -1067,7 +1067,8 @@ function invWSave(){var p=DB.products.find(function(x){return x.id==document.get
 function invWDel(ix){var w=(DB.wst||[])[ix];if(!w||!confirm('এই ক্ষতি বাতিল করবেন? স্টক আগের মতো ফিরবে।'))return;var p=DB.products.find(function(x){return x.id===w.pid});if(p)p.stock=r3((+p.stock||0)+w.q);DB.wst.splice(ix,1);saveDB();invList();toast('ok','বাতিল হয়েছে')}
 
 /* ═══════════════ বাকির বার্তা (সবাইকে) ═══════════════ */
-function dsTxt(c,t){var S=getSet();return String(t).replace(/\{নাম\}/g,c.name).replace(/\{দোকান\}/g,S.shop).replace(/\{বাকি\}/g,fmtAmt(Math.max(0,calcDue(c))))}
+function snm(n){return String(n||'').replace(/[\s\u00a0]*[0-9\u09e6-\u09ef]+[\s\u00a0]*$/,'').replace(/\s+/g,' ').trim()||String(n||'').trim()}
+function dsTxt(c,t){var S=getSet();return String(t).replace(/\{নাম\}/g,snm(c.name)).replace(/\{দোকান\}/g,S.shop).replace(/\{বাকি\}/g,fmtAmt(Math.max(0,calcDue(c))))}
 function dsDef(){var t=String(getSet().msgDue||'');if(t.indexOf('{নাম}')>=0&&t.indexOf('{বাকি}')>=0)return t;var rest=t.split('\n').slice(1).join('\n');return 'প্রিয় {নাম}, আপনার বাকি ৳ {বাকি}। অনুগ্রহ করে দ্রুত পরিশোধ করুন। ধন্যবাদ।'+(rest?'\n'+rest:'')}
 function dueSms(){var no=DB.customers.filter(function(c){return calcDue(c)>0&&!normPhone(c.phone)}).length,cur=String(getSet().msgDue||''),warn=(cur.indexOf('{নাম}')<0||cur.indexOf('{বাকি}')<0);
 var h='<div class="m-head"><h3>বাকির বার্তা (সবাইকে)</h3><button class="m-x" onclick="closeM(\'mainModal\')"><i class="fas fa-times"></i></button></div><div class="m-body"><div class="fg"><label>বার্তার লেখা ({নাম} ও {বাকি} লিখলে প্রতিজনের নিজের নাম ও টাকা বসবে)</label><textarea id="dsT" rows="5" oninput="dsList()" style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;font:inherit">'+esc(dsDef())+'</textarea></div>'+(warn?'<div style="color:var(--red);font-size:13px;margin-bottom:6px">আপনার সেভ করা লেখায় {নাম} বা {বাকি} ছিল না, তাই নিচে ঠিক করা লেখা বসিয়েছি। ঠিক থাকলে "লেখা সংরক্ষণ" চাপুন।</div>':'')+'<button class="mbtn mbtn-gr" onclick="dsSave()" style="margin-bottom:8px"><i class="fas fa-save"></i> লেখা সংরক্ষণ</button><div style="font-size:13px;color:var(--tm);margin-bottom:8px">"পাঠান" চাপলে কম্পিউটারে Phone Link (বা ফোনের মেসেজ অ্যাপ) খুলবে। এসএমএস ফোনের সিম থেকে যাবে।'+(no?'<br><span style="color:var(--red)">'+toBn(no)+' জন বাকির গ্রাহকের মোবাইল নম্বর নেই, তাদের বাদ দেওয়া হয়েছে।</span>':'')+'</div><div id="dsL"></div></div><div class="m-foot"><button class="mbtn mbtn-g" onclick="closeM(\'mainModal\')">বন্ধ করুন</button></div>';setM('mainModal',h);openM('mainModal');dsList()}
@@ -1121,7 +1122,7 @@ function normPhone(p){var d=toEn(String(p||'')).replace(/[^0-9]/g,'');if(d.index
 function lastDep(c){for(var i=c.transactions.length-1;i>=0;i--){if(c.transactions[i].type==='deposit')return c.transactions[i].paid||0}return 0}
 function cl(n){return Math.ceil(Math.round((+n||0)*100)/100-1e-9)}
 function fmtAmt(n){return String(cl(n)||0)}
-function msgText(c,kind){var S=getSet(),t=kind==='dep'?S.msgDep:dsDef();return String(t).replace(/\{নাম\}/g,c.name).replace(/\{দোকান\}/g,S.shop).replace(/\{বাকি\}/g,fmtAmt(Math.max(0,calcDue(c)))).replace(/\{জমা\}/g,fmtAmt(lastDep(c)))}
+function msgText(c,kind){var S=getSet(),t=kind==='dep'?S.msgDep:dsDef();return String(t).replace(/\{নাম\}/g,snm(c.name)).replace(/\{দোকান\}/g,S.shop).replace(/\{বাকি\}/g,fmtAmt(Math.max(0,calcDue(c)))).replace(/\{জমা\}/g,fmtAmt(lastDep(c)))}
 function msgDlg(cid,kind){var c=DB.customers.find(function(x){return x.id===cid});if(!c)return;
 if(!normPhone(c.phone)){toast('warn','এই গ্রাহকের মোবাইল নম্বর নেই। আগে নম্বর যোগ করুন');return}
 var title=kind==='dep'?'জমার মেসেজ':'বাকির তাগাদা';
